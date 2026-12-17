@@ -43,8 +43,36 @@
     bendDamping: 5,         // lower = the bend lags and relaxes more slowly
     parallax: 1,            // 1 = image travels the full spare height of its crop
     zoom: 1.06,             // slight extra over-scale on top of the crop
-    mute: 0.55,             // how much tiles away from centre are desaturated
-    grain: 0.035,
+    mute: 0,                // how much tiles away from centre are desaturated (0 = full colour)
+    grain: 0.035,           // film grain on the films themselves
+    backdrop: 1,            // how much of the contour map shows (0 = off, plain grey)
+    map: {                  // the contour map behind the stack (tuned in topo-lab)
+      speed: 0.005,         // how fast it moves through the noise's z axis, per second
+      scrollZ: 0.05,        // extra z per project scrolled: down speeds it on, up reverses it
+      scale: 1.98,          // size of the hills (bigger = smaller hills)
+      octaves: 1,           // layers of noise detail
+      gain: 0.43,           // how strong each finer layer is
+      levels: 20,           // contour lines per unit of height (fewer than the backdrop: calmer cuts)
+      weight: 0.5,          // line width, CSS px
+      indexEvery: 5,        // every Nth line heavier (0 = off)
+      alpha: 0.04,          // ordinary line brightness
+      indexAlpha: 0.1,      // heavier line brightness
+      bands: 0.75           // grey terrace shading between lines
+    },
+    introLines: {           // the landing clip's own contour map: its lines are cut out of
+                            // the name (and can also be drawn faintly on the clip)
+      on: false,            // switched off for now
+      seed: [41.3, -17.9],  // where in the noise this map comes from (not the backdrop's)
+      z: 3.2,               // where in the noise's third axis it starts
+      speed: 0.015,         // how fast the cuts move (through z, per second)
+      levels: 40,           // contour lines per unit of height
+      alpha: 0,             // lines drawn on the clip: off, so only the cuts in the name show
+      indexAlpha: 0,        // heavier lines (e.g. 0.08 and 0.18 to draw them faintly)
+      weight: 0.6,          // line width, CSS px
+      from: 0.4,            // lines begin this far down the clip (0 = top, 1 = bottom)
+      to: 0.8,              // and are at full strength from here down
+      cut: 0.008            // width of the cuts through the name, × its font size (0 = none)
+    },
     filmFps: 30,
 
     // ---- landing screen + stack entrances
@@ -151,7 +179,7 @@
     progress: $('.case-progress'), progressBar: $('.case-progress i'),
     meter: $('.case-meter'), meterBar: $('.case-meter-bar i'), meterCount: $('[data-case-meter]')
   };
-  $('.total').textContent = '/ ' + pad(N);
+  $('.total').textContent = '/ ' + N;
 
   // ---------------------------------------------------------------- renderer + media
   let R = null;
@@ -264,6 +292,7 @@
     // The project page lines its stills up with the stack's column.
     root.style.setProperty('--col-x', colX + 'px');
     root.style.setProperty('--col-w', frameW + 'px');
+    root.style.setProperty('--frame-h', frameH + 'px');
     root.style.setProperty('--stage-w', stage.w + 'px');
     if (!mobile) contactLayout(); else contactLayoutStacked();
     root.style.setProperty('--vh', vh + 'px');
@@ -277,14 +306,18 @@
   // gets narrower than it can comfortably be read at, and on short screens the photo
   // is cropped shorter rather than shrunk. On most screens the photo sits centred in
   // the left two-thirds, where the stack was; on ultra-wide ones they stay closer.
+  let textLeft = 0, textWide = 0, textWideC = 0;
   function contactLayout() {
     const pad = $('.views').offsetLeft;
+    textLeft = pad;
+    textWide = Math.max(0, stage.x - 2 * pad);
     const top = $('.brand').getBoundingClientRect().bottom + 20; // clear of the header
     let w = clamp(Math.min(vw * 0.26, vh * 0.43), 270, 500);
     w = Math.floor(Math.min(w, (vw - 2 * pad - 56) / 2));
     const gap = clamp(vw / 3 - w, 56, Math.max(56, w * 0.4)); // close together, even on ultra-wide screens
     const h = Math.round(Math.max(w * 0.6, Math.min(w * 1.25, vh - 2 * top)));
     root.style.setProperty('--cw', w + 'px');
+    textWideC = w;
     root.style.setProperty('--ch', h + 'px');
     root.style.setProperty('--photo-x', Math.round(vw / 2 - gap / 2 - w) + 'px');
     textShift = Math.round(vw / 2 + gap / 2) - pad;
@@ -613,8 +646,8 @@
   // [slot, mode, delay in, delay out] — ms, relative to the group starting
   const TEXT = [
     ['count', 'mask', 0, 0],
-    ['label', 'mask', 0, 0],
     ['title', 'mask', 0, 0],
+    ['label', 'mask', 70, 16],   // the tag sits under the title, like a subtitle
     ['sub', 'mask', 70, 16],
     ['desc', 'lines', 140, 32]
   ];
@@ -624,7 +657,7 @@
 
   function showText(i, dir) {
     const p = P[i];
-    const html = { count: words(pad(i + 1)), label: words(p.label || ''),
+    const html = { count: words(String(i + 1)), label: words(p.label || ''),
       title: words(p.title), sub: words(p.subtitle || ''), desc: words(p.desc || '') };
     shown = i;
     textPhase = 'in';
@@ -748,8 +781,8 @@
   }
 
   // ---------------------------------------------------------------- theme
-  // Light only for now. The dark palette is still in style.css (html[data-theme="dark"]);
-  // to bring dark mode back, add a toggle that sets root.dataset.theme and calls readBg().
+  // The page colour comes from --bg in style.css (the dark screening-room grey); the
+  // stack is drawn over it, so WebGL reads it here.
   let bgRGB = [0.95, 0.95, 0.94], bgTarget = bgRGB.slice();
   function readBg(immediate) {
     const c = getComputedStyle(root).getPropertyValue('--bg').trim();
@@ -767,14 +800,14 @@
   about.desc.innerHTML = paras.filter(Boolean).map(t => `<p>${words(t)}</p>`).join('');
   if (AB.email) {
     about.email.href = 'mailto:' + AB.email;
-    about.email.innerHTML = `${esc(AB.email)}<span class="arrow" aria-hidden="true">↗</span>`;
+    about.email.textContent = AB.email;
   } else {
     about.rows[0].hidden = true;
   }
   const links = (AB.links || []).filter(l => l && l.label);
   about.links.innerHTML = links.map(l => l.url
-    ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<span class="arrow" aria-hidden="true">↗</span></a>`
-    : `<a href="#about" aria-disabled="true" title="Add this link in js/projects.js">${esc(l.label)}<span class="arrow" aria-hidden="true">↗</span></a>`
+    ? `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`
+    : `<a href="#about" aria-disabled="true" title="Add this link in js/projects.js">${esc(l.label)}</a>`
   ).join('');
   if (!links.length) about.linksRow.hidden = true;
 
@@ -889,6 +922,7 @@
     stackAlpha = 0;
     textHoldUntil = Infinity;
     root.classList.add('stack-away', 'is-intro');
+    maskName();
     introText().forEach(([el, mode, d]) => enter(el, 1, 500 + d, mode));
   }
 
@@ -921,14 +955,72 @@
     setStyle(introEl, 'transform', `translate3d(0,${top.toFixed(2)}px,0)`);
   }
 
+  // Contour lines on the clip (CONFIG.introLines; drawn in stack.js): the same map
+  // as the backdrop, fixed to the clip so they slide away with it.
+  function clipLines() {
+    const L = CONFIG.introLines, M = CONFIG.map;
+    return {
+      z: L.z, seed: L.seed,
+      map: [M.scale, L.levels, M.octaves, M.gain],
+      style: [L.alpha, L.indexAlpha, L.weight, M.indexEvery],
+      vignette: [L.from, L.to]
+    };
+  }
+
+  // The same lines cut through the name: a mask image of the map over the title's
+  // box (see contourMask in stack.js). While the landing screen is up it's drawn
+  // afresh about 12 times a second as the map moves slowly through z; each new
+  // image is decoded before it replaces the last, so the name never shows uncut.
+  const nameMask = { busy: false, url: '', timer: 0, t0: 0 };
+  function maskName() {
+    clearTimeout(nameMask.timer);
+    const L = CONFIG.introLines, M = CONFIG.map;
+    const el = $('[data-intro-title]', introEl);
+    if (!intro.on || el.hidden) return;
+    const off = !L.on || !L.cut || !window.contourMask;
+    if (off) { el.style.maskImage = el.style.webkitMaskImage = ''; return; }
+    if (!nameMask.t0) nameMask.t0 = performance.now();
+    const next = () => { if (!reduceMotion) nameMask.timer = setTimeout(maskName, 80); };
+    const r = el.getBoundingClientRect(), base = introEl.getBoundingClientRect();
+    if (nameMask.busy || !r.width) { next(); return; }
+    nameMask.busy = true;
+    const z = L.z + (reduceMotion ? 0 : (performance.now() - nameMask.t0) / 1000 * L.speed);
+    window.contourMask({
+      width: r.width, height: r.height, dpr,
+      origin: [r.left - base.left, r.top - base.top], res: [vw, vh],
+      z, seed: L.seed, map: [M.scale, L.levels, M.octaves, M.gain],
+      cut: L.cut * parseFloat(getComputedStyle(el).fontSize), indexEvery: M.indexEvery
+    }, blob => {
+      if (!blob) { nameMask.busy = false; next(); return; }
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.src = url;
+      img.decode().catch(() => {}).then(() => {
+        nameMask.busy = false;
+        if (!intro.on) { URL.revokeObjectURL(url); return; }
+        el.style.maskImage = el.style.webkitMaskImage = `url(${url})`;
+        el.style.maskSize = el.style.webkitMaskSize = '100% 100%';
+        el.style.maskRepeat = el.style.webkitMaskRepeat = 'no-repeat';
+        const old = nameMask.url;
+        nameMask.url = url;
+        if (old) setTimeout(() => URL.revokeObjectURL(old), 500);
+      });
+    });
+    next();
+  }
+  window.addEventListener('resize', () => maskName());
+
   function drawIntro(now) {
     if (!intro.on) return;
     const m = introMedia || media[mod(3 + Math.floor((now - intro.t0) / CONFIG.reelCut), N)];
     updateMedia(m, now);
     const away = clamp(-intro.top / vh, 0, 1);
     R.draw({
+      lines: CONFIG.introLines.on && (CONFIG.introLines.alpha > 0 || CONFIG.introLines.indexAlpha > 0)
+        ? clipLines() : undefined,
       texture: m.texture, texW: m.texture.w, texH: m.texture.h,
       rect: [0, intro.top, vw, vh],
+      crop: m === introMedia ? IN.crop : undefined,
       zoom: 1.08,
       parallax: -away * CONFIG.parallax, // the picture lags a little behind the frame as it leaves
       radius: 0, focus: 1,
@@ -1499,7 +1591,7 @@
     return m ? { id: m[1], hash: m[2] || m[3] || '' } : null;
   }
   const embedUrl = v => `https://player.vimeo.com/video/${v.id}?${v.hash ? 'h=' + v.hash + '&' : ''}` +
-    'autoplay=1&loop=1&title=0&byline=0&portrait=0&dnt=1&playsinline=1';
+    'autoplay=1&loop=1&title=0&byline=0&portrait=0&dnt=1&playsinline=1#t=0s'; // always from the start
 
   // The film's frame: as wide as the stage allows, centred on the stack (phones: full width).
   function playerRect(i) {
@@ -1557,6 +1649,11 @@
         pl.player = new window.Vimeo.Player(f);
         pl.player.on('playing', ready);
         pl.player.ready().then(() => setTimeout(ready, 1500), ready);
+        // Vimeo can pick up where a viewer left off: always start from 0:00.
+        pl.player.ready()
+          .then(() => pl.player && pl.player.getCurrentTime())
+          .then(t => { if (t > 0.5 && pl.player) return pl.player.setCurrentTime(0); })
+          .catch(() => {});
       } catch (e) { pl.player = null; }
     }
     f.addEventListener('load', () => setTimeout(ready, pl.player ? 3000 : 700));
@@ -1658,7 +1755,7 @@
       if (a.dataset.viewLink === tab) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
-    document.title = v === 'about' ? `Contact — ${siteName}` : v === 'case' ? `${P[idx].title} — ${siteName}` : baseTitle;
+    document.title = v === 'about' ? `${siteName} // Contact` : v === 'case' ? `${siteName} // ${P[idx].title}` : baseTitle;
     projectEl.inert = listEl.inert = ticksEl.inert = v !== 'work';
     if (dragging) { dragging = null; root.classList.remove('is-dragging'); }
     // Leaving the landing screen or an entrance part-way (e.g. the address changed).
@@ -1712,6 +1809,35 @@
     if (css !== panCss) { panCss = css; root.style.setProperty('--pan', css); }
     if (textCss !== panTextCss) { panTextCss = textCss; root.style.setProperty('--pan-text', textCss); }
     if ((pan > 0.001) !== panOn) { panOn = !panOn; root.classList.toggle('has-pan', panOn); }
+  }
+
+  // The backdrop (see GLOW_FS in stack.js): a contour map from Perlin noise. Moving
+  // slowly through the noise's third axis makes the hills rise, merge and split. It
+  // is revealed as the landing clip slides off it and stays on through Contact,
+  // sliding a little with the pan. Scrolling also pushes it through z: down runs the map on faster,
+  // up runs it backwards.
+  let backAmt = 0, mapZ = 0, mapCur = 0;
+  function backdrop(dt, now) {
+    const lit = !intro.on || intro.leaving;   // off only on the landing screen
+    // Once the clip starts to leave, the map is already there in full underneath it,
+    // so the clip slides off to reveal it rather than it fading up afterwards.
+    if (intro.on && intro.leaving) backAmt = CONFIG.backdrop;
+    else backAmt = damp(backAmt, lit ? CONFIG.backdrop : 0, lit ? 1.6 : 3, dt);
+    const moved = current - mapCur;
+    mapCur = current;
+    if (!reduceMotion) {
+      mapZ += dt * CONFIG.map.speed;
+      // the stack is re-based now and then (landing, parking): ignore those jumps
+      if (Math.abs(moved) < 0.4) mapZ += moved * CONFIG.map.scrollZ;
+    }
+    const left = textLeft + pan * textShift;
+    return {
+      amt: backAmt * (1 - cs.open),
+      band: mobile ? [-1e4, -1e4] : [left, left + (view === 'about' || pan > 0.5 ? textWideC : textWide)],
+      z: 7.3 + mapZ,
+      offset: [-pan * textShift * 0.5, 0],
+      map: CONFIG.map
+    };
   }
 
   // ---------------------------------------------------------------- loop
@@ -1818,7 +1944,8 @@
       const p = P[hovered];
       const label = playing ? 'Close'
         : hovered !== active || hitCopy ? 'View'
-        : CONFIG.projectPages || p.link ? 'Open' : vimeoOf(p) ? 'Play' : 'Coming soon';
+        : CONFIG.projectPages || p.link ? 'Open'
+        : vimeoOf(p) ? 'View' : 'Coming soon';
       if (label !== cur.label) { cur.label = label; cursorLabel.textContent = label; }
     }
 
@@ -1833,8 +1960,8 @@
 
     if (R) {
       R.begin({
-        center: lensC, extent: lensE,
-        bend, time: now / 1000, grain: CONFIG.grain, mute: CONFIG.mute, bg: bgRGB,
+        center: lensC, extent: lensE, room: CONFIG.backdrop > 0 ? backdrop(dt, now) : null,
+        bend, time: reduceMotion ? 0 : now / 1000, grain: CONFIG.grain, mute: CONFIG.mute, bg: bgRGB,
         shadeX: (mobile ? SHADE.narrow : SHADE.wide).x, shadeY: (mobile ? SHADE.narrow : SHADE.wide).y
       });
       const fadeIn = reduceMotion ? 1 : clamp((now - t0 - 100) / 800, 0, 1);
@@ -1927,6 +2054,7 @@
         intro: { on: intro.on, leaving: intro.leaving, top: intro.top },
         entrance: ent ? { kind: ent.kind, tiles: ent.K, offset: introPx } : null, hold: stackHold,
         player: { idx: pl.idx, open: pl.open, grown: pl.grown, ready: pl.ready, shown: pl.shown, closing: pl.closing },
+        backdrop: { amt: backAmt },
         page: { idx: cs.idx, open: cs.open, scroll: cs.current, target: cs.target, maxStep: cs.maxStep, max: cs.max, expand: cs.expand, ready: cs.ready } };
     }
   };

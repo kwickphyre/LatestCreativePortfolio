@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Harry Goddard // Portfolio</title>
+  <meta name="theme-color" content="#131313">
   <meta name="description" content="Harry Goddard, videographer: music videos, live events, sport and brand content.">
   <link rel="canonical" href="https://www.harrygoddard.co.uk/">
   <link rel="icon" sizes="32x32" href="media/favicon-32.png">
@@ -34,8 +35,8 @@
            About text and contact details are set in js/projects.js. -->
       <div class="views">
         <section class="project" aria-label="Current project">
-          <p class="label slot" data-slot="label"></p>
           <h1 class="title slot" data-slot="title"></h1>
+          <p class="label slot" data-slot="label"></p>
           <p class="sub slot" data-slot="sub"></p>
           <p class="desc slot" data-slot="desc"></p>
         </section>
@@ -113,7 +114,10 @@
       <p class="intro-title slot" data-intro-title></p>
       <p class="intro-sub" data-intro-sub></p>
     </div>
-    <button class="intro-cue" type="button" data-intro-cue><span class="hint-line"></span>Scroll</button>
+    <button class="intro-cue" type="button" data-intro-cue>
+      Scroll
+      <svg width="12" height="7" viewBox="0 0 12 7" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 1l5 5 5-5"/></svg>
+    </button>
   </section>
 
   <!-- Project page. The clicked tile grows to fill the screen behind this; the

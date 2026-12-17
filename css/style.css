@@ -1,37 +1,25 @@
 /* ------------------------------------------------------------------ tokens */
+/* The screening room: one neutral grey ramp with no tint, the way a grading suite is
+   painted so the picture reads true. There is no accent colour; the footage carries
+   all of it. Text roles: --ink (primary), --ink-2 (secondary), --ink-3 (muted, still
+   above 4.5:1 on --bg). */
 :root {
-  --bg: #f3f2ef;
-  --ink: #111113;
-  --ink-2: rgba(17, 17, 19, 0.62);
-  --ink-3: rgba(17, 17, 19, 0.4);
-  --line: rgba(17, 17, 19, 0.14);
-  --pill: rgba(255, 255, 255, 0.72);
-  --pill-ink: #111113;
-  --ph-a: #e3e0da;
-  --ph-b: #cdc9c1;
-  --ph-light: 0.55;
-  --ph-fig: rgba(17, 17, 19, 0.06);
+  --bg: #131313;
+  --ink: #ececec;
+  --ink-2: #a6a6a6;
+  --ink-3: #999999;
+  --line: rgba(236, 236, 236, 0.1);
+  --pill: #ececec;
+  --pill-ink: #131313;
+  --ph-a: #1f1f1f;
+  --ph-b: #1a1a1a;
+  --ph-light: 0.06;
+  --ph-fig: rgba(236, 236, 236, 0.05);
 
-  /* Familjen Grotesk (Google Fonts, loaded in index.html). The small capitals labels
-     and counters use it too, a touch heavier, with even-width figures. */
+  /* Familjen Grotesk (Google Fonts, loaded in index.html), for everything. */
   --font: "Familjen Grotesk", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --pad: clamp(22px, 2.8vw, 44px);
-  color-scheme: light;
-}
-
-html[data-theme="dark"] {
-  --bg: #0c0c0d;
-  --ink: #f1f0ec;
-  --ink-2: rgba(241, 240, 236, 0.62);
-  --ink-3: rgba(241, 240, 236, 0.38);
-  --line: rgba(241, 240, 236, 0.14);
-  --pill: rgba(30, 30, 32, 0.66);
-  --pill-ink: #f1f0ec;
-  --ph-a: #1e1e21;
-  --ph-b: #131315;
-  --ph-light: 0.07;
-  --ph-fig: rgba(241, 240, 236, 0.05);
+  --pad: clamp(24px, 2.5vw, 40px);
   color-scheme: dark;
 }
 
@@ -111,34 +99,33 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .wordmark {
   display: block;
   white-space: nowrap;
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
+  font-size: 16px;
+  font-weight: 500;
 }
 .role {
   display: block;
   white-space: nowrap;
-  margin-top: 3px;
-  font-size: 13px;
+  margin-top: 4px;
+  font-size: 14px;
   color: var(--ink-3);
-  letter-spacing: -0.005em;
 }
 .nav {
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.3vw, 20px);
-  font-size: 13px;
+  gap: 16px;
+  font-size: 14px;
 }
 .nav a {
   color: var(--ink-3);
-  transition: color 0.3s ease;
+  transition: color 0.15s ease;
 }
 .nav a:hover, .nav a[aria-current] { color: var(--ink); }
 
 /* ------------------------------------------------------------------ project text */
 /* Work and Contact text share one grid cell, centred on the middle of the screen
-   (level with the centred tile). Each block is centred by its own height, so a
-   two-line title or a longer paragraph never pushes the text off the middle. */
+   (level with the centred tile). Contact text is centred by its own height. Project
+   text is pinned instead: the title's top lines up with the top of the centred
+   tile, so titles sit in the same place whatever length the copy below them is. */
 .views {
   position: absolute;
   left: var(--pad);
@@ -156,6 +143,12 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   min-width: 0;
 }
 .foot { margin-top: auto; }
+html:not(.stacked) .views > .project {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - var(--frame-h, 50vh) / 2);
+}
 
 .slot { display: grid; }
 .slot > .layer { display: block; grid-area: 1 / 1; }
@@ -170,36 +163,49 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .mi { display: inline-block; will-change: transform; }
 
-/* Small tag above a title, e.g. "Latest" (set per project in js/projects.js). */
+/* Small tag under a title, in the subtitle's place, e.g. "Coming soon" (set per
+   project in js/projects.js): a solid white tab with dark text, like a slate on
+   set. Below the title rather than above it, so every project's text has the
+   same shape: title, then a smaller line. */
 .label {
-  margin-bottom: 12px;
-  font-size: clamp(14px, 1.05vw, 17px);
+  justify-self: start;
+  margin-top: 16px;
+  font-size: clamp(11px, 0.75vw, 12px);
   font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--ink);
+  line-height: 1;
+  color: var(--bg);
 }
+.label > .layer {
+  justify-self: start;
+  /* a 2em box; Familjen sits low in its line, so 0.2em of it goes below the
+     line instead, lifting the letters to the box's optical centre */
+  line-height: 1.8em;
+  padding: 0 0.7em 0.2em;
+  background: var(--ink);
+}
+/* the word masks' descender room would push the text off centre in the box */
+.label .m { padding-bottom: 0; margin-bottom: 0; }
 /* An empty slot (no label, no paragraph) takes no room, so the block stays centred. */
 .project .slot:empty { display: none; }
 
 .title {
   font-size: clamp(28px, min(4.3vw, 7.2vh), 76px);
-  font-weight: 600;
-  letter-spacing: -0.038em;
+  font-weight: 500;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 .sub {
   margin-top: 16px;
   font-size: clamp(15px, 1.2vw, 20px);
-  letter-spacing: -0.012em;
+  line-height: 1.4;
   color: var(--ink-2);
 }
 .desc {
-  margin-top: 28px;
+  margin-top: 24px;
   max-width: 36ch;
   font-size: clamp(14px, 1vw, 16px);
-  line-height: 1.62;
+  line-height: 1.6;
   color: var(--ink-2);
-  letter-spacing: -0.005em;
 }
 
 /* ------------------------------------------------------------------ about text */
@@ -209,8 +215,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   margin-top: 16px;
   max-width: 32ch;
   font-size: clamp(14px, min(1.2vw, 2.3vh), 20px);
-  line-height: 1.45;
-  letter-spacing: -0.012em;
+  line-height: 1.5;
   color: var(--ink-2);
 }
 .lede p + p { margin-top: 0.75em; }
@@ -219,7 +224,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .details {
   position: relative;
   max-width: 26rem;
-  margin-top: clamp(14px, 4.5vh, 36px);
+  margin-top: clamp(16px, 4.5vh, 32px);
 }
 .detail {
   position: relative;
@@ -227,7 +232,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   grid-template-columns: 92px 1fr;
   align-items: baseline;
   gap: 12px;
-  padding: clamp(9px, 1.9vh, 15px) 0;
+  padding: clamp(8px, 1.9vh, 16px) 0;
 }
 .rule {
   position: absolute;
@@ -238,12 +243,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .rule-end { top: auto; bottom: 0; }
 .detail-label {
-  font-family: var(--font);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--ink-3);
 }
 .detail-value {
@@ -253,31 +253,23 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   gap: 12px;
   min-width: 0;
 }
-.links { justify-content: flex-start; flex-wrap: wrap; gap: 4px 18px; }
+.links { justify-content: flex-start; flex-wrap: wrap; gap: 4px 16px; }
 .email, .links a {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 6px;
   min-width: 0;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 500;
-  letter-spacing: -0.012em;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.15s ease;
 }
-.arrow {
-  color: var(--ink-3);
-  transition: transform 0.5s var(--ease), color 0.3s ease;
-}
-.email:hover .arrow, .links a:hover .arrow { transform: translate(2px, -2px); color: var(--ink); }
+.email:hover, .links a:hover { text-decoration-color: var(--ink); }
 .copy {
   flex: none;
-  font-family: var(--font);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--ink-3);
-  transition: color 0.3s ease;
+  transition: color 0.15s ease;
 }
 .copy:hover { color: var(--ink); }
 
@@ -288,7 +280,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   left: 0; top: 0;
   width: 7px; height: 12px;
   margin: -6px 0 0 -9px;
-  color: var(--ink-3);
+  color: var(--ink); /* sits in the films' light, so it needs the strongest text colour */
   pointer-events: none;
 }
 .marker svg {
@@ -376,7 +368,7 @@ html:not(.stacked) .portrait .portrait-media > * { transform: scale(1.07); trans
 /* the contact text is exactly as wide as the photo it mirrors */
 html:not(.stacked) .about { width: var(--cw, 320px); justify-self: start; }
 html:not(.stacked) .about .detail { grid-template-columns: 52px 1fr; }
-html:not(.stacked) .about .detail-value { flex-wrap: wrap; row-gap: 6px; } /* "Copy" drops below when tight */
+html:not(.stacked) .about .detail-value { flex-wrap: wrap; row-gap: 4px; } /* "Copy" drops below when tight */
 
 /* Short screens (e.g. a phone held sideways): keep to what fits. */
 @media (max-height: 479px) {
@@ -394,13 +386,8 @@ html:not(.stacked) .about .detail-value { flex-wrap: wrap; row-gap: 6px; } /* "C
 .ph-note {
   position: absolute;
   left: 16px;
-  bottom: 14px;
-  font-family: var(--font);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  bottom: 16px;
+  font-size: 12px;
   color: var(--ink-3);
 }
 
@@ -408,11 +395,9 @@ html:not(.stacked) .about .detail-value { flex-wrap: wrap; row-gap: 6px; } /* "C
 .foot {
   display: flex;
   align-items: center;
-  gap: 18px;
-  font-family: var(--font);
-  font-weight: 500;
+  gap: 16px;
   font-variant-numeric: tabular-nums;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--ink-3);
 }
 .count {
@@ -420,17 +405,17 @@ html:not(.stacked) .about .detail-value { flex-wrap: wrap; row-gap: 6px; } /* "C
   flex: none;
   white-space: nowrap;
   align-items: baseline;
-  gap: 6px;
+  gap: 4px;
   color: var(--ink);
 }
 .count .total { color: var(--ink-3); }
 /* Keeps its width while the number swaps, so the total and ticks never shift. */
-.count .slot { width: 2ch; }
+.count .slot { width: 2ch; justify-items: end; }
 .ticks { display: flex; gap: 4px; }
 .tick {
   position: relative;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
 }
 .tick::before, .tick i {
   content: "";
@@ -445,25 +430,12 @@ html:not(.stacked) .about .detail-value { flex-wrap: wrap; row-gap: 6px; } /* "C
   transform: scaleX(0);
   transform-origin: left center;
 }
-/* the animated line in the landing screen's Scroll button */
+/* the old project pages' Scroll cue (kept for CONFIG.projectPages) */
 .hint-line {
   position: relative;
   width: 1px;
-  height: 22px;
-  overflow: hidden;
+  height: 24px;
   background: var(--line);
-}
-.hint-line::after {
-  content: "";
-  position: absolute;
-  left: 0; top: 0;
-  width: 1px; height: 100%;
-  background: var(--ink);
-  animation: hint 2.2s var(--ease) infinite;
-}
-@keyframes hint {
-  0% { transform: translateY(-100%); }
-  60%, 100% { transform: translateY(100%); }
 }
 
 /* The timeline belongs to Work, so it steps aside on Contact. */
@@ -506,27 +478,25 @@ html[data-view="about"] .foot > * {
 .player-close {
   position: absolute;
   right: 0;
-  bottom: calc(100% + 14px);
+  bottom: calc(100% + 16px);
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--ink-2);
   opacity: 0;
   transform: translateY(6px);
   pointer-events: none;
-  transition: opacity 0.3s ease, transform 0.3s ease, color 0.2s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease, color 0.15s ease;
 }
 .player.is-grown .player-close {
   opacity: 1;
   transform: none;
   pointer-events: auto;
-  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease), color 0.2s ease;
+  transition: opacity 0.8s var(--ease), transform 0.8s var(--ease), color 0.15s ease;
 }
 .player-close:hover { color: var(--ink); }
-.player-close svg { transition: transform 0.4s var(--ease); }
-.player-close:hover svg { transform: rotate(90deg); }
 
 /* ------------------------------------------------------------------ cursor */
 .cursor {
@@ -550,18 +520,15 @@ html[data-view="about"] .foot > * {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 18px 0 15px;
-  border-radius: 999px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 18px;
   background: var(--pill);
   color: var(--pill-ink);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  -webkit-backdrop-filter: blur(16px) saturate(1.6);
-  backdrop-filter: blur(16px) saturate(1.6);
-  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04), 0 10px 30px rgba(0, 0, 0, 0.1);
   transform: translate(-50%, -50%) scale(0.4);
   opacity: 0;
 }
@@ -835,59 +802,65 @@ html[data-view="case"] .foot {
   animation: intro-in 1.4s var(--ease) 0.1s forwards;
 }
 @keyframes intro-in { to { opacity: 1; } }
+.intro {
+  --ip: var(--pad);                                 /* margin round the edge */
+  --in: clamp(44px, min(9.2vw, 15vh), 172px);       /* the name */
+  --is: clamp(14px, 1.05vw, 17px);                  /* "Videography portfolio" and "Scroll" */
+}
+/* Laid out on three guides: the left margin (the H's stem sits on it, not the
+   letter's box), the bottom margin ("Videography portfolio" and "Scroll" share that
+   baseline), and a gap the size of the margin between the name's baseline and
+   the top of the small capitals. Numbers in em are Familjen Grotesk's own
+   metrics: 0.069 = the H's left side bearing, 0.08 = baseline to the bottom of
+   the name's line box at line-height 0.95, 0.345 = top of the small line's box
+   to its cap height at line-height 1.2. */
 .intro-text {
   position: absolute;
-  left: var(--pad);
-  right: var(--pad);
-  bottom: calc(var(--pad) + 64px);
+  left: var(--ip);
+  right: var(--ip);
+  bottom: var(--ip);
 }
 .intro-eyebrow {
-  font-family: var(--font);
+  font-size: var(--is);
   font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.82);
 }
 .intro-title {
-  margin-top: 20px;
-  font-size: clamp(44px, min(9.2vw, 15vh), 172px);
-  font-weight: 600;
-  letter-spacing: -0.048em;
+  margin-top: 12px;
+  margin-left: -0.069em;
+  /* room in the box for the y's tail: the name is masked to this box (the contour
+     cuts, see maskName in main.js), so anything outside it would be clipped */
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+  font-size: var(--in);
+  font-weight: 500;
+  letter-spacing: -0.04em;
   line-height: 0.95;
 }
 /* room for descenders inside the word masks at this size */
 .intro-title .m { padding-bottom: 0.16em; margin-bottom: -0.16em; }
 /* Familjen's descenders run deep: give the big titles' masks room for g, p and y. */
 .title .m { padding-bottom: 0.2em; margin-bottom: -0.2em; }
-.intro-sub {
-  margin-top: 24px;
-  max-width: 36ch;
-  font-size: clamp(15px, 1.25vw, 20px);
-  line-height: 1.45;
-  letter-spacing: -0.012em;
+.intro-eyebrow[hidden] + .intro-title { margin-top: 0; }
+.intro-sub, .intro-cue {
+  font-size: var(--is);
+  font-weight: 500;
+  line-height: 1.2;
   color: rgba(255, 255, 255, 0.78);
 }
+.intro-sub { margin-top: calc(var(--ip) - 0.08 * var(--in) - 0.345 * var(--is)); }
 .intro-cue {
   position: absolute;
-  right: var(--pad);
-  bottom: var(--pad);
+  right: var(--ip);
+  bottom: var(--ip);
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--font);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.78);
+  gap: 8px;
   opacity: 0;
   animation: intro-in 1s var(--ease) 1.3s forwards;
+  transition: color 0.15s ease;
 }
-.intro-cue .hint-line { background: rgba(255, 255, 255, 0.3); }
-.intro-cue .hint-line::after { background: #fff; }
+.intro-cue:hover { color: #fff; }
 .intro.is-leaving { pointer-events: none; }
 .intro.is-leaving .intro-cue { animation: none; opacity: 0; transition: opacity 0.25s ease; }
 
@@ -942,27 +915,24 @@ html.is-playing:not(.film-cursor) .stage { cursor: auto; } /* close to the film:
     z-index: -1;
     pointer-events: none;
   }
-  .panel::before { top: 0; height: 110px; background: linear-gradient(var(--bg) 40%, transparent); }
+  .panel::before { top: 0; height: 112px; background: linear-gradient(var(--bg) 40%, transparent); }
   .panel::after { bottom: 0; height: 46%; background: linear-gradient(transparent, var(--bg) 42%); }
   .panel::before, .panel::after { transition: opacity 0.5s ease; }
   /* The fades behind the stack text would wash over a project page. */
   html[data-view="case"] .panel::before, html[data-view="case"] .panel::after,
   html.is-intro .panel::before, html.is-intro .panel::after { opacity: 0; }
-  .intro-text { left: 20px; right: 20px; bottom: 76px; }
-  .intro-title { font-size: clamp(48px, 15vw, 72px); }
-  .intro-sub { font-size: 15px; margin-top: 16px; }
-  .intro-cue { left: 20px; right: auto; bottom: 24px; }
+  .intro { --ip: 20px; --in: clamp(44px, 14.5vw, 72px); --is: 15px; }
   .role { display: none; }
-  .views { position: static; transform: none; margin: auto 0 0; padding: 0 0 18px; }
+  .views { position: static; transform: none; margin: auto 0 0; padding: 0 0 16px; }
   .foot { margin-top: 0; }
-  .label { margin-bottom: 8px; }
+  .label { margin-top: 8px; }
   .views > section { align-self: end; }
   .title { font-size: clamp(34px, 5.2vw, 52px); }
   .sub { font-size: 15px; margin-top: 8px; }
   .project .desc { display: none; }
-  .lede { font-size: 15px; margin-top: 10px; }
-  .details { margin-top: 18px; }
-  .detail { grid-template-columns: 78px 1fr; padding: 12px 0; }
+  .lede { font-size: 15px; margin-top: 12px; }
+  .details { margin-top: 16px; }
+  .detail { grid-template-columns: 80px 1fr; padding: 12px 0; }
   .copy { display: none; } /* tapping the address opens Mail instead */
   .portrait { place-items: start center; padding: var(--sy, 84px) 20px 0; }
   .portrait-media { width: var(--sw, min(100%, 26vh)); }

@@ -4,9 +4,9 @@
 
   Each project is a project or a series, not a single film.
 
-    label     → a small tag above the title, e.g. 'Latest' or 'New' (optional)
+    label     → a small tag above the title, e.g. 'Coming soon' (optional)
     title     → large heading
-    subtitle  → one line under it (client, type, year — whatever suits)
+    subtitle  → one line under it (what it is, and when)
     desc      → short paragraph (or '' for none)
     vimeo     → the film that plays when the project is clicked. Paste the Vimeo
                 address, or just its number; unlisted videos need the part after
@@ -40,9 +40,9 @@
 */
 window.PROJECTS = [
   {
-    label: 'Latest',
-    title: 'Sports Videography',
-    subtitle: 'Coming soon',
+    label: 'Coming soon',
+    title: 'Fitness Content',
+    subtitle: '',
     desc: '', // add a short paragraph here
     vimeo: 'https://vimeo.com/1255648360',
     image: 'media/sports-videography.jpg', // the film's Vimeo thumbnail
@@ -50,24 +50,24 @@ window.PROJECTS = [
   },
   {
     title: 'Knight Frank',
-    subtitle: 'Socials content, corporate events, animation · 2025–present',
-    desc: 'Producing video across social media, editorial and corporate projects, from shoots at the Baker Street studio to animated research papers and live events. Delivering a range of video work that meets the needs of multiple stakeholders.',
+    subtitle: 'Event videography and editorial content',
+    desc: 'Filming and editing video for Knight Frank’s events and editorial channels, on location or in the studio.',
     vimeo: 'https://vimeo.com/1182110459/80911215f9',
     image: 'media/knight-frank.png',
     details: { Client: 'Knight Frank', Year: '2025–present' }
   },
   {
     title: 'Mixmag France',
-    subtitle: 'Live music events · 2023',
+    subtitle: 'Live music events',
     desc: 'Coordinated the filming of live music events and multi-camera productions. Working across complex setups and challenging locations to deliver seamless coverage that captured the energy of each event.',
     vimeo: 'https://vimeo.com/925642293/57a8868007',
     image: 'media/mixmag-france.jpg',
     details: { Client: 'Mixmag France', Year: '2023' }
   },
   {
-    title: 'Emerging Artists',
-    subtitle: 'Music videos · promotional material for new artists',
-    desc: 'Directed and produced by myself, from concept through to delivery. Creating distinctive promotional videos for emerging artists, tailored specifically to their sound, style and identity.',
+    title: 'Music Videos',
+    subtitle: 'Promotional content for new artists',
+    desc: 'Directed and produced, from concept through to delivery. Distinctive videos for new musicians, tailored specifically to their sound, style and identity.',
     vimeo: 'https://vimeo.com/1044851150/8ed1cac48d',
     image: 'media/emerging-artists.webp'
   }
@@ -79,14 +79,17 @@ window.PROJECTS = [
   lands on the first.
     video / image → your showreel (muted, looping), e.g. 'media/reel.mp4'.
                     Leave both out and it cuts between the project pictures.
+    crop          → part of the clip to show (x, y, width, height in 0–1), e.g. to
+                    trim letterbox bars that are part of the file (optional)
     eyebrow, title, sub → the text over it (any can be left out)
   Set `window.INTRO = null;` to open straight onto the stack instead.
 */
 window.INTRO = {
-  eyebrow: 'Video portfolio',
+  eyebrow: '',
   title: 'Harry Goddard',
-  sub: 'Videographer — music videos, live events, sport and brand content.',
-  video: 'media/showreel.mp4'
+  sub: 'Videography portfolio',
+  video: 'media/showreel.mp4',
+  crop: [0, 0.072, 1, 0.854] // the showreel has black bars baked in: this trims them
 };
 
 /*
