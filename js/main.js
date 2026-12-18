@@ -108,6 +108,7 @@
   };
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TOUCH = window.matchMedia('(hover: none)').matches; // phones and tablets: no mouse to hover with
   if (reduceMotion) { CONFIG.bendGain = 0; CONFIG.parallax = 0; }
 
   const P = window.PROJECTS || [];
@@ -189,6 +190,7 @@
   }
 
   let frameNo = 0;        // bumps every frame, so shared media update once per frame
+  let redraw = true;      // the canvas must be drawn this frame even if nothing moves (e.g. resized)
   let aspectDirty = false; // a real image/video reported its size → re-lay the project page
 
   function filmMedia(scene) {
@@ -272,6 +274,7 @@
   let stage = { x: 0, w: 0 }, frameW = 0, frameH = 0, step = 1, focusY = 0, colX = 0;
 
   function layout() {
+    redraw = true;
     vw = window.innerWidth;
     vh = window.innerHeight;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1619,6 +1622,7 @@
   function revealFilm() {
     if (!pl.grown || !pl.ready || pl.shown || pl.closing) return;
     pl.shown = true;
+    pl.shownAt = performance.now();
     plEl.classList.add('is-on');
   }
 
@@ -1629,11 +1633,26 @@
     Object.assign(pl, { idx: i, open: 0, grown: false, ready: false, shown: false, closing: false, openedAt: performance.now() });
     target = Math.round(current); // settle exactly on it while it grows
     snapPending = false;
-    root.classList.add('is-playing');
+    root.classList.add('is-playing', 'has-film');
     plEl.hidden = false;
     plEl.classList.remove('is-on', 'is-grown');
 
-    // The film starts loading (and playing, hidden) straight away, in its final frame.
+    // The film loads (and starts playing, hidden) in its final frame. With a mouse it
+    // starts straight away; on touch screens (phones, tablets) loading the player
+    // competes with the tile's growth, so it waits until most of that is done.
+    const loadFilm = () => { if (token === pl.token) createFilm(i, v, token); };
+    if (TOUCH && !reduceMotion) setTimeout(loadFilm, CONFIG.playerOpen * 0.6); else loadFilm();
+
+    tweenPlayer(1, CONFIG.playerOpen, () => {
+      if (token !== pl.token) return;
+      pl.grown = true;
+      plEl.classList.add('is-grown');
+      revealFilm();
+    });
+    liveEl.textContent = `Playing ${P[i].title}.`;
+  }
+
+  function createFilm(i, v, token) {
     const f = document.createElement('iframe');
     f.src = embedUrl(v);
     f.allow = 'autoplay; fullscreen; picture-in-picture';
@@ -1658,14 +1677,6 @@
     }
     f.addEventListener('load', () => setTimeout(ready, pl.player ? 3000 : 700));
     setTimeout(ready, 6000); // never leave it hidden
-
-    tweenPlayer(1, CONFIG.playerOpen, () => {
-      if (token !== pl.token) return;
-      pl.grown = true;
-      plEl.classList.add('is-grown');
-      revealFilm();
-    });
-    liveEl.textContent = `Playing ${P[i].title}.`;
   }
 
   // Fade the sound with the picture, if the viewer has turned it on (touching the
@@ -1698,6 +1709,7 @@
     const token = ++pl.token;
     const fading = pl.shown && !quick && !reduceMotion;
     pl.closing = true;
+    root.classList.remove('has-film');
     plEl.classList.remove('is-on', 'is-grown');
     if (fading) fadeSound(pl.player, 400);
     const shrink = () => {
@@ -1958,7 +1970,12 @@
     lensC[0] = lerp(stage.x + stage.w / 2 + panPx, vw / 2, lens); lensC[1] = lerp(focusY, vh / 2, lens);
     lensE[0] = lerp(stage.w / 2, vw / 2, lens); lensE[1] = vh / 2;
 
-    if (R) {
+    // While a film is open and has settled, nothing behind it changes: stop redrawing
+    // the canvas (it keeps showing its last frame) so the processor and graphics are
+    // free for the film. Closing it, or a resize, wakes it again.
+    const still = pl.shown && !pl.tween && !pl.closing && now - pl.shownAt > 800 && !redraw;
+    redraw = false;
+    if (R && !still) {
       R.begin({
         center: lensC, extent: lensE, room: CONFIG.backdrop > 0 ? backdrop(dt, now) : null,
         bend, time: reduceMotion ? 0 : now / 1000, grain: CONFIG.grain, mute: CONFIG.mute, bg: bgRGB,

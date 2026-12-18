@@ -916,7 +916,9 @@ html.is-playing:not(.film-cursor) .stage { cursor: auto; } /* close to the film:
     pointer-events: none;
   }
   .panel::before { top: 0; height: 112px; background: linear-gradient(var(--bg) 40%, transparent); }
-  .panel::after { bottom: 0; height: 46%; background: linear-gradient(transparent, var(--bg) 42%); }
+  /* runs a few px past the bottom edge: on phones the screen's height can land between
+     device pixels, which left one row of the stack showing below the fade */
+  .panel::after { bottom: -6px; height: calc(46% + 6px); background: linear-gradient(transparent, var(--bg) 42%); }
   .panel::before, .panel::after { transition: opacity 0.5s ease; }
   /* The fades behind the stack text would wash over a project page. */
   html[data-view="case"] .panel::before, html[data-view="case"] .panel::after,
@@ -930,6 +932,9 @@ html.is-playing:not(.film-cursor) .stage { cursor: auto; } /* close to the film:
   .title { font-size: clamp(34px, 5.2vw, 52px); }
   .sub { font-size: 15px; margin-top: 8px; }
   .project .desc { display: none; }
+  /* The project's title waits until its film is opened; the stack speaks for itself. */
+  .views > .project { opacity: 0; visibility: hidden; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+  html.has-film .views > .project { opacity: 1; visibility: visible; transition: opacity 0.5s ease 0.3s, visibility 0s; }
   .lede { font-size: 15px; margin-top: 12px; }
   .details { margin-top: 16px; }
   .detail { grid-template-columns: 80px 1fr; padding: 12px 0; }
