@@ -1717,8 +1717,7 @@
       removeFilm();
       tweenPlayer(0, CONFIG.playerClose, () => {
         if (token !== pl.token) return;
-        pl.idx = -1;
-        pl.closing = false;
+        Object.assign(pl, { idx: -1, closing: false, grown: false, ready: false, shown: false });
         plEl.hidden = true;
         root.classList.remove('is-playing');
       });
@@ -1973,7 +1972,7 @@
     // While a film is open and has settled, nothing behind it changes: stop redrawing
     // the canvas (it keeps showing its last frame) so the processor and graphics are
     // free for the film. Closing it, or a resize, wakes it again.
-    const still = pl.shown && !pl.tween && !pl.closing && now - pl.shownAt > 800 && !redraw;
+    const still = pl.idx >= 0 && pl.shown && !pl.tween && !pl.closing && now - pl.shownAt > 800 && !redraw;
     redraw = false;
     if (R && !still) {
       R.begin({
