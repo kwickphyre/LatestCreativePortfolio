@@ -1883,7 +1883,7 @@
     const onWork = view === 'work';
     const stackOn = (onWork && !stackHold) || (view === 'case' && cs.side === 'tile') || (view === 'about' && !mobile);
     stackAlpha = damp(stackAlpha, stackOn ? 1 : 0, stackOn ? 3.6 : 6, dt);
-    liftPx = damp(liftPx, view === 'about' && mobile && !reduceMotion ? -vh * 0.22 : 0, 4, dt);
+    liftPx = damp(liftPx, 0, 4, dt); // (phones used to lift the stack on Contact; it now just fades in place)
 
     stepTween(now);
     stepPlayer(now);
